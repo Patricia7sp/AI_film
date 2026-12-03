@@ -64,3 +64,37 @@ Acceptance bar for the next image test:
 - No text/artifacts/watermarks.
 - Style must stay comic/storybook across all scenes.
 - Quality score should stay above the configured semantic gate before publish.
+
+## Direção artística delegada
+
+O módulo `open3d_implementation/core/artistic_review.py` define a avaliação
+de imagem, clipe e corte final. A direção usa a mídia candidata, o roteiro,
+o storyboard e as referências aprovadas do elenco e do estilo. Em vídeo,
+o parecer sobre movimento, montagem ou áudio precisa citar evidências
+com posição no tempo. Quadros estáticos permitem avaliar composição e
+continuidade visual. A avaliação da atuação em movimento e do sincronismo
+requer o vídeo e o áudio aplicável.
+
+Na integração com o Eve, monte `ReviewTarget` a partir do SHA-256 do
+artefato e do contrato de direção, incluindo as referências vigentes.
+Envie `director_prompt` e as mídias a um avaliador multimodal com acesso
+autorizado. Use `decide` com o relatório estruturado, o resultado técnico,
+os hashes atuais e a autorização de geração fornecida pelo executor.
+Registre o diretor como autor da decisão e grave a versão da rubrica, os
+critérios e os motivos junto ao recibo. Verifique os hashes sob o mesmo
+lock usado para gravar a decisão.
+
+- `approve` libera somente a próxima etapa prevista para aquele artefato.
+- `regenerate` encaminha os ajustes aos geradores da etapa reprovada. A
+  tentativa nova recebe um identificador próprio e passa por QA e direção.
+  Preserve as cenas aceitas e reconcilie recibos pendentes antes de emitir
+  uma nova solicitação.
+- `blocked` registra a dependência técnica, a evidência que falta ou o
+  limite atingido. A geração segue os limites de tentativas e consumo do
+  executor, e a fila pode avançar com cenas independentes.
+
+O módulo entrega o parecer para o serviço que controla a fila e as
+reservas de geração. As duas integrações necessárias são o avaliador
+multimodal e o executor vigente da Sala de Curadoria. Antes de atestar
+qualidade artística, execute avaliações com exemplos já aprovados e
+reprovados do próprio filme.
